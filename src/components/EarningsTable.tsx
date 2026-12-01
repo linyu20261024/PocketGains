@@ -368,8 +368,12 @@ export const EarningsTable: React.FC<EarningsTableProps> = ({
                   <div className="text-xs text-slate-600 space-y-1">
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5">
                       <span>消费：{rec.expenseItem}</span>
-                      <span className="text-slate-400">·</span>
-                      <span>门槛：{rec.threshold}</span>
+                      {rec.threshold && (
+                        <>
+                          <span className="text-slate-400">·</span>
+                          <span>门槛：{rec.threshold}</span>
+                        </>
+                      )}
                     </div>
                     {rec.notes && (
                       <div className="text-slate-500 leading-relaxed break-words">
@@ -480,7 +484,7 @@ export const EarningsTable: React.FC<EarningsTableProps> = ({
                         {rec.expenseItem}
                       </td>
                       <td className="py-3 px-3 align-top max-w-[160px] text-xs text-slate-600 leading-snug">
-                        {rec.threshold}
+                        {rec.threshold || '—'}
                       </td>
                       <td className="py-3 px-3 whitespace-nowrap text-right align-top font-mono-num text-sm font-semibold text-emerald-700">
                         +{formatCurrency(rec.rewardAmount)}

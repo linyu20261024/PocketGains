@@ -258,7 +258,7 @@ interface RecurringRecordLike {
 }
 
 function buildRuleThresholdText(rule?: RecurringRuleLike): string {
-  if (!rule) return '周期任务达标';
+  if (!rule) return '';
   const parts: string[] = [];
   if (typeof rule.singleCapAmount === 'number' && rule.singleCapAmount > 0) {
     parts.push(`单次封顶¥${rule.singleCapAmount}`);
@@ -282,7 +282,7 @@ function buildRuleThresholdText(rule?: RecurringRuleLike): string {
   if (typeof rule.solarTermLimit === 'number' && rule.solarTermLimit > 0) {
     parts.push(`节气限${rule.solarTermLimit}次`);
   }
-  return parts.length > 0 ? parts.join(' / ') : '周期任务达标';
+  return parts.join(' / ');
 }
 
 function isRecurringCheckInBackup(
@@ -324,9 +324,10 @@ function flattenRecurringBackupRows(
   const rawRows: Record<string, unknown>[] = parsed.records.map((rec) => {
     const rule = rec.ruleId ? ruleMap.get(rec.ruleId) : undefined;
     const name = rec.name || rule?.name || '周期任务收益';
-    const platform = rec.platform || rule?.platform || '其他渠道';
-    const category = rec.category || rule?.category || '周期任务';
+    const platform = (rec.platform || rule?.platform || '').trim() || '其他渠道';
     const currency = rec.currency || rule?.currency || 'CNY';
+    // Periodic check-in/rebate rewards are typically redeemed on their platform (e.g. 云闪付 / 支付宝)
+    const expenseTarget = platform !== '其他渠道' ? platform : '';
 
     const resolvedDateTime = rec.completedAt
       ? normalizeDateTimeValue(rec.completedAt)
@@ -371,7 +372,7 @@ function flattenRecurringBackupRows(
       任务ID: rec.id || `${rec.ruleId || 'rule'}_${rec.date || ''}`,
       日期时间: resolvedDateTime,
       支付平台渠道: platform,
-      消费事项: category,
+      消费事项: expenseTarget,
       活动事项: name,
       收益金额: currency !== 'CNY' ? 0 : amount,
       门槛: buildRuleThresholdText(rule),
@@ -526,12 +527,10 @@ function resolveCardBenefitLabel(
 }
 
 function buildCardBenefitThreshold(rule?: CardBenefitRuleLike): string {
-  if (!rule) return '无门槛';
+  if (!rule) return '';
   const parts: string[] = [];
   if (typeof rule.min === 'number' && rule.min > 0) {
     parts.push(`满¥${rule.min}可用`);
-  } else {
-    parts.push('无门槛');
   }
   if (typeof rule.cap === 'number' && rule.cap > 0) {
     parts.push(`封顶¥${rule.cap}`);
@@ -690,7 +689,7 @@ function flattenCardBenefitBackupRows(
         门槛:
           typeof tier.target === 'number' && tier.target > 0
             ? `累计满¥${tier.target}达标`
-            : '达标返现',
+            : '',
         任务状态: '已到账',
         其他备注: [act.bank, CARD_TYPE_MAP[act.cardType || ''], act.notes]
           .filter(Boolean)
@@ -734,7 +733,7 @@ export function evaluateImportCandidates(
     const platformChannel = String(getCell(mapping.platformChannel) ?? '').trim() || '其他渠道';
     const expenseItem = String(getCell(mapping.expenseItem) ?? '').trim() || '无消费事项';
     const activityItem = String(getCell(mapping.activityItem) ?? '').trim() || '周期任务收益';
-    const threshold = String(getCell(mapping.threshold) ?? '').trim() || '无门槛';
+    const threshold = String(getCell(mapping.threshold) ?? '').trim();
     const notes = String(getCell(mapping.notes) ?? '').trim();
     const externalTaskKey = String(getCell(mapping.externalTaskKey) ?? '').trim() || undefined;
 

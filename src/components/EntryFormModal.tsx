@@ -212,7 +212,7 @@ export const EntryFormModal: React.FC<EntryFormModalProps> = ({
   const [expenseItem, setExpenseItem] = useState('');
   const [activityItem, setActivityItem] = useState('');
   const [rewardAmount, setRewardAmount] = useState('');
-  const [threshold, setThreshold] = useState('无门槛');
+  const [threshold, setThreshold] = useState('');
   const [notes, setNotes] = useState('');
   const [sourceType, setSourceType] = useState<EntrySourceType>('manual_adhoc');
   const [externalTaskKey, setExternalTaskKey] = useState('');
@@ -258,7 +258,7 @@ export const EntryFormModal: React.FC<EntryFormModalProps> = ({
       setExpenseItem('');
       setActivityItem('');
       setRewardAmount('');
-      setThreshold('无门槛');
+      setThreshold('');
       setNotes('');
       setSourceType('manual_adhoc');
       setExternalTaskKey('');
@@ -424,7 +424,7 @@ export const EntryFormModal: React.FC<EntryFormModalProps> = ({
         expenseItem: resolvedExpense,
         activityItem: resolvedActivity,
         rewardAmount: Math.round(numericAmount * 100) / 100,
-        threshold: threshold.trim() || '无门槛',
+        threshold: threshold.trim(),
         notes: notes.trim(),
         sourceType,
         externalTaskKey: externalTaskKey.trim() || undefined,
@@ -727,7 +727,7 @@ export const EntryFormModal: React.FC<EntryFormModalProps> = ({
                   ? '收起可选项（门槛 / 来源 / 备注）'
                   : '展开可选项（门槛条件、来源分类、其他备注）'}
               </span>
-              {!showAdvanced && (threshold !== '无门槛' || notes.trim()) && (
+              {!showAdvanced && (threshold.trim() || notes.trim()) && (
                 <span className="text-emerald-700 font-normal">· 已填</span>
               )}
             </button>
@@ -743,7 +743,7 @@ export const EntryFormModal: React.FC<EntryFormModalProps> = ({
                       type="text"
                       value={threshold}
                       onChange={(e) => setThreshold(e.target.value)}
-                      placeholder="例如：满20元可用 / 无门槛"
+                      placeholder="选填，可留空（如：满20元可用）"
                       className="w-full px-3 py-2.5 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-emerald-600"
                     />
                   </div>

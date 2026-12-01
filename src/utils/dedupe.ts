@@ -57,7 +57,7 @@ export function buildEarningRecord(
     expenseItem: input.expenseItem.trim() || '无消费事项',
     activityItem: input.activityItem.trim() || '零星收益',
     rewardAmount: cleanedAmount,
-    threshold: input.threshold.trim() || '无门槛',
+    threshold: (input.threshold ?? '').trim(),
     notes: input.notes.trim(),
     externalTaskKey: input.externalTaskKey?.trim() || undefined,
   };
